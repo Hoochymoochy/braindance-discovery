@@ -80,18 +80,18 @@ function AuthStory({
         <h2
           className={cn(
             "font-bold leading-[1.05] tracking-[-0.04em] text-zinc-900 dark:text-zinc-50",
-            compact ? "text-[1.45rem]" : "text-[2.1rem] sm:text-4xl"
+            compact ? "text-[1.2rem] sm:text-[1.35rem]" : "text-[2.1rem] sm:text-4xl"
           )}
         >
           Your home for the music you keep coming back to.
         </h2>
 
         {compact ? (
-          <ul className="mt-4 flex flex-wrap gap-2">
+          <ul className="mt-2.5 flex flex-wrap gap-1.5">
             {PROFILE_FEATURES.map((feature) => (
               <li
                 key={feature.title}
-                className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-700 dark:bg-white/[0.06] dark:text-zinc-200"
+                className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900/[0.04] px-2 py-1 text-[11px] font-medium text-zinc-700 dark:bg-white/[0.06] dark:text-zinc-200"
               >
                 <span className="text-brand-from">{feature.icon}</span>
                 {feature.title}
@@ -202,9 +202,9 @@ function LoginForm({ mode }: { mode: AuthMode }) {
   };
 
   const fieldLabel =
-    "mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400";
+    "mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 lg:mb-1.5";
   const fieldInput =
-    "input-bends mt-0 h-11 rounded-xl px-3.5 transition-[border-color,box-shadow] duration-bends-fast ease-bends";
+    "input-bends mt-0 h-10 rounded-xl px-3.5 transition-[border-color,box-shadow] duration-bends-fast ease-bends lg:h-11";
 
   return (
     <div className="w-full">
@@ -213,14 +213,14 @@ function LoginForm({ mode }: { mode: AuthMode }) {
           type="button"
           disabled={busy}
           onClick={() => handleOAuth("google")}
-          className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-4 text-sm font-medium text-zinc-900 transition-[background-color,transform] duration-bends-fast ease-bends hover:bg-zinc-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/12 dark:bg-white/8 dark:text-zinc-50 dark:hover:bg-white/12"
+          className="inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-4 text-sm font-medium text-zinc-900 transition-[background-color,transform] duration-bends-fast ease-bends hover:bg-zinc-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/12 dark:bg-white/8 dark:text-zinc-50 dark:hover:bg-white/12 lg:h-11"
         >
           <GoogleMark />
           {oauthProvider === "google" ? "Continuing with Google…" : "Continue with Google"}
         </button>
       </div>
 
-      <div className="my-5 flex items-center gap-3">
+      <div className="my-3 flex items-center gap-3 lg:my-5">
         <span className="h-px flex-1 bg-black/8 dark:bg-white/10" />
         <span className="text-xs font-medium uppercase tracking-[0.14em] text-zinc-400">
           or
@@ -230,14 +230,17 @@ function LoginForm({ mode }: { mode: AuthMode }) {
 
       {error ? (
         <p
-          className="mb-4 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300"
+          className="mb-3 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300 lg:mb-4"
           role="alert"
         >
           {error}
         </p>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form
+        onSubmit={handleSubmit}
+        className="flex min-h-0 flex-1 flex-col gap-2.5 lg:block lg:space-y-4"
+      >
         <div>
           <label htmlFor="auth-email" className={fieldLabel}>
             Email
@@ -291,7 +294,7 @@ function LoginForm({ mode }: { mode: AuthMode }) {
         <button
           type="submit"
           disabled={busy}
-          className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-full bg-zinc-900 px-4 text-sm font-medium text-white transition-[background-color,transform] duration-bends-fast ease-bends hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-brand-from dark:text-zinc-950 dark:hover:bg-brand-via"
+          className="mt-1 inline-flex h-10 w-full items-center justify-center rounded-full bg-zinc-900 px-4 text-sm font-medium text-white transition-[background-color,transform] duration-bends-fast ease-bends hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-brand-from dark:text-zinc-950 dark:hover:bg-brand-via lg:mt-2 lg:h-11"
         >
           {submitting
             ? mode === "login"
@@ -310,13 +313,13 @@ function LoginFormFallback() {
   return (
     <div className="w-full">
       <div className="space-y-2.5">
-        <div className="h-11 animate-pulse rounded-full bg-black/5 dark:bg-white/10" />
+        <div className="h-10 animate-pulse rounded-full bg-black/5 dark:bg-white/10 lg:h-11" />
       </div>
-      <div className="my-5 h-px bg-black/5 dark:bg-white/10" />
-      <div className="space-y-4">
-        <div className="h-16 animate-pulse rounded-xl bg-black/5 dark:bg-white/10" />
-        <div className="h-16 animate-pulse rounded-xl bg-black/5 dark:bg-white/10" />
-        <div className="h-11 animate-pulse rounded-full bg-black/5 dark:bg-white/10" />
+      <div className="my-3 h-px bg-black/5 dark:bg-white/10 lg:my-5" />
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5 lg:block lg:space-y-4">
+        <div className="h-14 animate-pulse rounded-xl bg-black/5 dark:bg-white/10 lg:h-16" />
+        <div className="h-14 animate-pulse rounded-xl bg-black/5 dark:bg-white/10 lg:h-16" />
+        <div className="h-10 animate-pulse rounded-full bg-black/5 dark:bg-white/10 lg:h-11" />
       </div>
     </div>
   );
@@ -327,12 +330,12 @@ function LoginExperience() {
   const mode = readAuthMode(searchParams.get("mode"));
 
   return (
-    <div className="flex min-h-0 flex-1 items-start overflow-y-auto text-zinc-900 dark:text-zinc-100 lg:items-center">
-      <div className="mx-auto grid w-full max-w-md items-center px-4 py-6 lg:max-w-5xl lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-8">
-        <div className="glass-bends rounded-2xl border border-black/6 p-6 dark:border-white/10 lg:contents lg:border-0 lg:bg-transparent lg:p-0">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden text-zinc-900 dark:text-zinc-100 lg:items-center lg:justify-center lg:overflow-y-auto">
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-md flex-1 flex-col justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 lg:grid lg:h-auto lg:max-w-5xl lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8 lg:py-8">
+        <div className="glass-bends flex w-full flex-col rounded-2xl border border-black/6 p-4 dark:border-white/10 lg:contents lg:border-0 lg:bg-transparent lg:p-0">
           <AuthStory
             compact
-            className="mb-6 w-full border-b border-black/8 pb-6 lg:hidden dark:border-white/10"
+            className="mb-3 w-full shrink-0 border-b border-black/8 pb-3 lg:hidden dark:border-white/10"
           />
           <div className="lg:order-2 lg:flex lg:justify-end">
             <div className="login-desktop-card w-full lg:max-w-md">
@@ -348,11 +351,11 @@ function LoginExperience() {
 
 function LoginPageFallback() {
   return (
-    <div className="flex min-h-0 flex-1 items-start overflow-y-auto text-zinc-900 dark:text-zinc-100 lg:items-center">
-      <div className="mx-auto grid w-full max-w-md items-center px-4 py-6 lg:max-w-5xl lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-8">
-        <div className="glass-bends rounded-2xl border border-black/6 p-6 dark:border-white/10 lg:contents lg:border-0 lg:bg-transparent lg:p-0">
-          <div className="mb-6 space-y-3 lg:hidden">
-            <div className="h-16 animate-pulse rounded bg-black/5 dark:bg-white/10" />
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden text-zinc-900 dark:text-zinc-100 lg:items-center lg:justify-center lg:overflow-y-auto">
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-md flex-1 flex-col justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 lg:grid lg:h-auto lg:max-w-5xl lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8 lg:py-8">
+        <div className="glass-bends flex w-full flex-col rounded-2xl border border-black/6 p-4 dark:border-white/10 lg:contents lg:border-0 lg:bg-transparent lg:p-0">
+          <div className="mb-3 lg:hidden">
+            <div className="h-14 animate-pulse rounded bg-black/5 dark:bg-white/10" />
           </div>
           <div className="lg:order-2 lg:flex lg:justify-end">
             <div className="login-desktop-card w-full lg:max-w-md">

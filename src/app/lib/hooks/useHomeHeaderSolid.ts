@@ -6,16 +6,16 @@ import { usePathname } from "next/navigation";
 const SCROLL_SOLID_PX = 12;
 
 /**
- * Home: transparent / blended with the hero until the user scrolls.
+ * Home and login: transparent / blended with the page until the user scrolls.
  * Other routes: always solid chrome.
  */
 export function useHomeHeaderSolid(): boolean {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const blendWithPage = pathname === "/" || pathname === "/login";
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    if (!isHome) {
+    if (!blendWithPage) {
       setScrolled(false);
       return;
     }
@@ -27,9 +27,9 @@ export function useHomeHeaderSolid(): boolean {
     sync();
     window.addEventListener("scroll", sync, { passive: true });
     return () => window.removeEventListener("scroll", sync);
-  }, [isHome]);
+  }, [blendWithPage]);
 
-  return !isHome || scrolled;
+  return !blendWithPage || scrolled;
 }
 
 /** Shared fixed-header chrome classes for desktop + mobile. */
