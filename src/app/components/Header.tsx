@@ -1,6 +1,11 @@
 "use client";
 
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
+import {
+  AuthModeToggle,
+  AuthModeToggleFallback,
+} from "@/app/components/AuthModeToggle";
 import BraindanceBrandLink from "@/app/components/BraindanceBrandLink";
 import ProfileNavLink from "@/app/components/ProfileNavLink";
 import { SetsSearchField } from "@/app/components/dj-sets/SetsSearchField";
@@ -22,6 +27,7 @@ function isStreamWatchPath(pathname: string): boolean {
 export default function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const isLogin = pathname === "/login";
   const isStreamWatch = isStreamWatchPath(pathname);
   const { query, setQuery } = useHomeSearch();
   const solid = useHomeHeaderSolid();
@@ -50,6 +56,10 @@ export default function Header() {
             </div>
           ) : isStreamWatch ? (
             <RandomSetButton size="header" />
+          ) : isLogin ? (
+            <Suspense fallback={<AuthModeToggleFallback />}>
+              <AuthModeToggle />
+            </Suspense>
           ) : (
             <div className="w-full max-w-md" aria-hidden />
           )}

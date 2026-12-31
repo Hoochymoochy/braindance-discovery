@@ -1,10 +1,14 @@
 "use client";
 
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, Suspense, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 import AuthSessionSync from "@/app/components/AuthSessionSync";
+import {
+  AuthModeToggle,
+  AuthModeToggleFallback,
+} from "@/app/components/AuthModeToggle";
 import BraindanceBrandLink from "@/app/components/BraindanceBrandLink";
 import ProfileNavLink from "@/app/components/ProfileNavLink";
 import SignupNudge from "@/app/components/SignupNudge";
@@ -33,9 +37,11 @@ function isStreamWatchPath(pathname: string): boolean {
 
 function MobileHeader({
   isHome,
+  isLogin,
   isStreamWatch,
 }: {
   isHome: boolean;
+  isLogin: boolean;
   isStreamWatch: boolean;
 }) {
   const { query, setQuery } = useHomeSearch();
@@ -61,6 +67,12 @@ function MobileHeader({
           <div className="flex min-w-0 flex-1 justify-center">
             <RandomSetButton size="header" />
           </div>
+        ) : isLogin ? (
+          <div className="flex min-w-0 flex-1 justify-center">
+            <Suspense fallback={<AuthModeToggleFallback />}>
+              <AuthModeToggle />
+            </Suspense>
+          </div>
         ) : (
           <div className="min-w-0 flex-1" aria-hidden />
         )}
@@ -78,7 +90,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isProfile = isProfilePath(pathname);
   const isHome = pathname === "/";
-  const isLogin = pathname === "/login" || pathname === "/auth/callback";
+  const isAuthRoute = pathname === "/login" || pathname === "/auth/callback";
+  const isLogin = pathname === "/login";
   const isStreamWatch = isStreamWatchPath(pathname);
 
   // Match header chrome breakpoint (`md` = 768px), not `lg`.
@@ -92,16 +105,20 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   // Stream + login: lock page scroll on mobile; tracklist scrolls inside itself.
-  useLockBodyScroll((isStreamWatch || isLogin) && isMobileViewport);
+  useLockBodyScroll((isStreamWatch || isAuthRoute) && isMobileViewport);
 
   return (
     <HomeSearchProvider>
       <AuthSessionSync />
       <Header />
-      <MobileHeader isHome={isHome} isStreamWatch={isStreamWatch} />
+      <MobileHeader
+        isHome={isHome}
+        isLogin={isLogin}
+        isStreamWatch={isStreamWatch}
+      />
       <main
         className={cn(
-          isLogin ? "flex h-svh flex-col overflow-hidden" : "min-h-svh",
+          isAuthRoute ? "flex h-svh flex-col overflow-hidden" : "min-h-svh",
           isHome
             ? "pt-0"
             : isStreamWatch

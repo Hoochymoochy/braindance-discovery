@@ -10,9 +10,8 @@ import {
   signInWithOAuthProvider,
   type OAuthProvider,
 } from "@/app/lib/auth/oauth";
+import { readAuthMode, type AuthMode } from "@/app/components/AuthModeToggle";
 import { cn } from "@/lib/utils";
-
-type AuthMode = "login" | "signup";
 
 function GoogleMark() {
   return (
@@ -59,59 +58,12 @@ const PROFILE_FEATURES: {
   },
 ];
 
-function AuthModeToggle({
-  mode,
-  onChange,
-}: {
-  mode: AuthMode;
-  onChange: (mode: AuthMode) => void;
-}) {
-  return (
-    <div
-      className="grid w-full grid-cols-2 gap-1 rounded-full bg-zinc-900/[0.04] p-1 dark:bg-white/[0.06]"
-      role="tablist"
-      aria-label="Account mode"
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={mode === "login"}
-        onClick={() => onChange("login")}
-        className={cn(
-          "rounded-full px-3 py-2 text-sm font-medium transition-[background-color,color,box-shadow] duration-bends-fast ease-bends",
-          mode === "login"
-            ? "bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-950"
-            : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-        )}
-      >
-        Log in
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={mode === "signup"}
-        onClick={() => onChange("signup")}
-        className={cn(
-          "rounded-full px-3 py-2 text-sm font-medium transition-[background-color,color,box-shadow] duration-bends-fast ease-bends",
-          mode === "signup"
-            ? "bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-950"
-            : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
-        )}
-      >
-        Sign up
-      </button>
-    </div>
-  );
-}
-
 function AuthStory({
   className,
   compact = false,
-  toggle,
 }: {
   className?: string;
   compact?: boolean;
-  toggle: ReactNode;
 }) {
   return (
     <aside className={cn("relative max-w-lg", className)}>
@@ -125,10 +77,9 @@ function AuthStory({
       />
 
       <div className="relative">
-        {toggle}
         <h2
           className={cn(
-            "mt-5 font-bold leading-[1.05] tracking-[-0.04em] text-zinc-900 dark:text-zinc-50",
+            "font-bold leading-[1.05] tracking-[-0.04em] text-zinc-900 dark:text-zinc-50",
             compact ? "text-[1.45rem]" : "text-[2.1rem] sm:text-4xl"
           )}
         >
@@ -373,16 +324,7 @@ function LoginFormFallback() {
 
 function LoginExperience() {
   const searchParams = useSearchParams();
-  const initialMode: AuthMode =
-    searchParams.get("mode") === "signup" ? "signup" : "login";
-
-  const [mode, setMode] = useState<AuthMode>(initialMode);
-
-  const switchMode = (next: AuthMode) => {
-    setMode(next);
-  };
-
-  const toggle = <AuthModeToggle mode={mode} onChange={switchMode} />;
+  const mode = readAuthMode(searchParams.get("mode"));
 
   return (
     <div className="flex min-h-0 flex-1 items-start overflow-y-auto text-zinc-900 dark:text-zinc-100 lg:items-center">
@@ -390,7 +332,6 @@ function LoginExperience() {
         <div className="glass-bends rounded-2xl border border-black/6 p-6 dark:border-white/10 lg:contents lg:border-0 lg:bg-transparent lg:p-0">
           <AuthStory
             compact
-            toggle={toggle}
             className="mb-6 w-full border-b border-black/8 pb-6 lg:hidden dark:border-white/10"
           />
           <div className="lg:order-2 lg:flex lg:justify-end">
@@ -398,10 +339,7 @@ function LoginExperience() {
               <LoginForm mode={mode} />
             </div>
           </div>
-          <AuthStory
-            toggle={toggle}
-            className="hidden w-full lg:order-1 lg:block lg:max-w-lg"
-          />
+          <AuthStory className="hidden w-full lg:order-1 lg:block lg:max-w-lg" />
         </div>
       </div>
     </div>
@@ -414,7 +352,6 @@ function LoginPageFallback() {
       <div className="mx-auto grid w-full max-w-md items-center px-4 py-6 lg:max-w-5xl lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-8">
         <div className="glass-bends rounded-2xl border border-black/6 p-6 dark:border-white/10 lg:contents lg:border-0 lg:bg-transparent lg:p-0">
           <div className="mb-6 space-y-3 lg:hidden">
-            <div className="h-7 animate-pulse rounded-full bg-black/5 dark:bg-white/10" />
             <div className="h-16 animate-pulse rounded bg-black/5 dark:bg-white/10" />
           </div>
           <div className="lg:order-2 lg:flex lg:justify-end">
