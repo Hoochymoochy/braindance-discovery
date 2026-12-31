@@ -52,7 +52,7 @@ describe("signInWithOAuthProvider", () => {
     (supabase.auth.signInWithOAuth as jest.Mock).mockReset();
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ external: { google: true, apple: true } }),
+      json: async () => ({ external: { google: true } }),
     }) as unknown as typeof fetch;
   });
 
@@ -78,11 +78,11 @@ describe("signInWithOAuthProvider", () => {
 
   it("throws when Supabase returns an error", async () => {
     (supabase.auth.signInWithOAuth as jest.Mock).mockResolvedValue({
-      data: { provider: "apple", url: null },
+      data: { provider: "google", url: null },
       error: { message: "Provider is not enabled" },
     });
 
-    await expect(signInWithOAuthProvider("apple")).rejects.toThrow(
+    await expect(signInWithOAuthProvider("google")).rejects.toThrow(
       "Provider is not enabled"
     );
   });
@@ -90,7 +90,7 @@ describe("signInWithOAuthProvider", () => {
   it("throws a friendly error when the provider is disabled", async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ external: { google: false, apple: false } }),
+      json: async () => ({ external: { google: false } }),
     }) as unknown as typeof fetch;
 
     await expect(signInWithOAuthProvider("google")).rejects.toThrow(

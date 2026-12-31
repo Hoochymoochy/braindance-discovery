@@ -192,6 +192,22 @@
     box-shadow: none;
   }
 
+  @media (min-width: 1024px) {
+    .login-desktop-card {
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.82) 0%,
+        rgba(248, 248, 252, 0.72) 42%,
+        rgba(240, 240, 245, 0.78) 100%
+      );
+      backdrop-filter: blur(16px) saturate(1.15);
+      -webkit-backdrop-filter: blur(16px) saturate(1.15);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 1rem;
+      padding: 2rem;
+    }
+  }
+
   .glass-bends-card {
     background: linear-gradient(
       155deg,
@@ -265,6 +281,18 @@
     );
     border-color: rgb(var(--brand-via-rgb) / 0.18);
     box-shadow: none;
+  }
+
+  @media (min-width: 1024px) {
+    .dark .login-desktop-card {
+      background: linear-gradient(
+        145deg,
+        rgba(28, 24, 14, 0.9) 0%,
+        rgba(18, 15, 10, 0.84) 42%,
+        rgba(12, 10, 7, 0.88) 100%
+      );
+      border-color: rgb(var(--brand-via-rgb) / 0.18);
+    }
   }
 
   .dark .glass-bends-card {

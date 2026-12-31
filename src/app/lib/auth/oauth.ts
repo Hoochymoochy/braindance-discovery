@@ -1,7 +1,7 @@
 import { supabase } from "@/app/lib/utils/supabaseClient";
 import type { Session } from "@supabase/supabase-js";
 
-export const OAUTH_PROVIDERS = ["google", "apple"] as const;
+export const OAUTH_PROVIDERS = ["google"] as const;
 export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
 
 export function oauthCallbackUrl(
@@ -12,7 +12,6 @@ export function oauthCallbackUrl(
 
 const PROVIDER_LABEL: Record<OAuthProvider, string> = {
   google: "Google",
-  apple: "Apple",
 };
 
 async function assertOAuthProviderEnabled(provider: OAuthProvider): Promise<void> {
@@ -46,7 +45,7 @@ async function assertOAuthProviderEnabled(provider: OAuthProvider): Promise<void
   }
 }
 
-/** Start Google or Apple sign-in. The browser leaves this page on success. */
+/** Start Google sign-in. The browser leaves this page on success. */
 export async function signInWithOAuthProvider(
   provider: OAuthProvider
 ): Promise<void> {

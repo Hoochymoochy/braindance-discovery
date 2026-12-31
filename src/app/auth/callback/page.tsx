@@ -81,7 +81,7 @@ export default function AuthCallbackPage() {
               Signing you in
             </h1>
             <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-              Finishing Google or Apple sign-in…
+              Finishing Google sign-in…
             </p>
           </>
         )}
