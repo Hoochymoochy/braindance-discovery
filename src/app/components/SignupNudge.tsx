@@ -28,7 +28,9 @@ export default function SignupNudge() {
   const [forcePreview, setForcePreview] = useState(false);
 
   const onAuthRoute =
-    pathname === "/login" || pathname.startsWith("/login/");
+    pathname === "/login" ||
+    pathname.startsWith("/login/") ||
+    pathname === "/auth/callback";
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

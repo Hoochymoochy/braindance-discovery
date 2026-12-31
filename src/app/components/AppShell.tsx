@@ -78,7 +78,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isProfile = isProfilePath(pathname);
   const isHome = pathname === "/";
-  const isLogin = pathname === "/login";
+  const isLogin = pathname === "/login" || pathname === "/auth/callback";
   const isStreamWatch = isStreamWatchPath(pathname);
 
   // Match header chrome breakpoint (`md` = 768px), not `lg`.

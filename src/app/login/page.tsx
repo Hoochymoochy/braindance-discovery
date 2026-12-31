@@ -6,9 +6,47 @@ import { Headphones, Library, Timer } from "lucide-react";
 import { loginUser } from "@/app/lib/auth/login";
 import { signUpUser } from "@/app/lib/auth/sign-up";
 import { establishAuthCookie } from "@/app/lib/auth/establishAuthCookie";
+import {
+  signInWithOAuthProvider,
+  type OAuthProvider,
+} from "@/app/lib/auth/oauth";
 import { cn } from "@/lib/utils";
 
 type AuthMode = "login" | "signup";
+
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.82-.07-1.64-.23-2.43H12v4.6h6.46a5.52 5.52 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.55-5.17 3.55-8.8Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.97-1.07 7.96-2.93l-3.88-3c-1.08.74-2.47 1.16-4.08 1.16-3.14 0-5.8-2.12-6.75-4.97H1.27v3.09A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.25 14.26A7.2 7.2 0 0 1 4.87 12c0-.79.14-1.55.38-2.26V6.65H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.35l3.98-3.09Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.96 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.27 6.65l3.98 3.09C6.2 6.87 8.86 4.75 12 4.75Z"
+      />
+    </svg>
+  );
+}
+
+function AppleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
+      <path
+        fill="currentColor"
+        d="M16.37 12.64c.03 2.9 2.54 3.87 2.57 3.88-.02.07-.4 1.38-1.32 2.73-.8 1.17-1.63 2.33-2.94 2.36-1.29.02-1.7-.76-3.17-.76-1.47 0-1.93.74-3.15.78-1.26.05-2.23-1.27-3.04-2.43-1.65-2.39-2.91-6.75-1.22-9.7.84-1.46 2.34-2.39 3.97-2.41 1.24-.02 2.41.83 3.17.83.76 0 2.18-1.03 3.68-.88.63.03 2.39.25 3.52 1.91-.09.06-2.1 1.23-2.07 3.69ZM14.7 5.3c.67-.81 1.12-1.94.99-3.06-1 .04-2.16.66-2.86 1.47-.63.72-1.18 1.87-1.03 2.97 1.09.08 2.21-.56 2.9-1.38Z"
+      />
+    </svg>
+  );
+}
 
 const PROFILE_FEATURES: {
   title: string;
@@ -93,8 +131,10 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => searchParams.get("error") ?? "");
   const [submitting, setSubmitting] = useState(false);
+  const [oauthProvider, setOauthProvider] = useState<OAuthProvider | null>(null);
+  const busy = submitting || oauthProvider !== null;
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
@@ -144,6 +184,17 @@ function LoginForm() {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleOAuth = async (provider: OAuthProvider) => {
+    setError("");
+    setOauthProvider(provider);
+    try {
+      await signInWithOAuthProvider(provider);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+      setOauthProvider(null);
     }
   };
 
@@ -200,16 +251,43 @@ function LoginForm() {
         </button>
       </div>
 
-      <div className="mb-4 min-h-[2.5rem]">
-        {error ? (
-          <p
-            className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300"
-            role="alert"
-          >
-            {error}
-          </p>
-        ) : null}
+      <div className="space-y-2.5">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => handleOAuth("google")}
+          className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-4 text-sm font-medium text-zinc-900 transition-[background-color,transform] duration-bends-fast ease-bends hover:bg-zinc-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/12 dark:bg-white/8 dark:text-zinc-50 dark:hover:bg-white/12"
+        >
+          <GoogleMark />
+          {oauthProvider === "google" ? "Continuing with Google…" : "Continue with Google"}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => handleOAuth("apple")}
+          className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-full bg-zinc-950 px-4 text-sm font-medium text-white transition-[background-color,transform] duration-bends-fast ease-bends hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-white"
+        >
+          <AppleMark />
+          {oauthProvider === "apple" ? "Continuing with Apple…" : "Continue with Apple"}
+        </button>
       </div>
+
+      <div className="my-5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-black/8 dark:bg-white/10" />
+        <span className="text-xs font-medium uppercase tracking-[0.14em] text-zinc-400">
+          or
+        </span>
+        <span className="h-px flex-1 bg-black/8 dark:bg-white/10" />
+      </div>
+
+      {error ? (
+        <p
+          className="mb-4 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-300"
+          role="alert"
+        >
+          {error}
+        </p>
+      ) : null}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -224,6 +302,7 @@ function LoginForm() {
             onChange={(e) => setEmail(e.target.value)}
             className={fieldInput}
             required
+            disabled={busy}
           />
         </div>
 
@@ -239,6 +318,7 @@ function LoginForm() {
             onChange={(e) => setPassword(e.target.value)}
             className={fieldInput}
             required
+            disabled={busy}
           />
         </div>
 
@@ -264,12 +344,13 @@ function LoginForm() {
             className={fieldInput}
             required={mode === "signup"}
             tabIndex={mode === "signup" ? 0 : -1}
+            disabled={busy}
           />
         </div>
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={busy}
           className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-full bg-zinc-900 px-4 text-sm font-medium text-white transition-[background-color,transform] duration-bends-fast ease-bends hover:bg-zinc-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-brand-from dark:text-zinc-950 dark:hover:bg-brand-via"
         >
           {submitting
@@ -293,6 +374,11 @@ function LoginFormFallback() {
         <div className="h-4 w-56 animate-pulse rounded bg-black/5 dark:bg-white/10" />
       </div>
       <div className="mb-7 h-10 animate-pulse rounded-full bg-black/5 dark:bg-white/10" />
+      <div className="space-y-2.5">
+        <div className="h-11 animate-pulse rounded-full bg-black/5 dark:bg-white/10" />
+        <div className="h-11 animate-pulse rounded-full bg-black/5 dark:bg-white/10" />
+      </div>
+      <div className="my-5 h-px bg-black/5 dark:bg-white/10" />
       <div className="space-y-4">
         <div className="h-16 animate-pulse rounded-xl bg-black/5 dark:bg-white/10" />
         <div className="h-16 animate-pulse rounded-xl bg-black/5 dark:bg-white/10" />
@@ -304,8 +390,8 @@ function LoginFormFallback() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-0 flex-1 items-center text-zinc-900 dark:text-zinc-100">
-      <div className="mx-auto grid w-full max-w-5xl items-center gap-10 px-4 py-8 lg:grid-cols-2 lg:gap-16 lg:px-8">
+    <div className="flex min-h-0 flex-1 items-start overflow-y-auto text-zinc-900 dark:text-zinc-100 lg:items-center">
+      <div className="mx-auto grid w-full max-w-5xl items-center gap-10 px-4 py-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-8">
         {/* Desktop only — login locks body scroll on mobile. */}
         <AuthStory className="hidden w-full lg:block" />
         <div className="flex w-full justify-center lg:justify-end">
