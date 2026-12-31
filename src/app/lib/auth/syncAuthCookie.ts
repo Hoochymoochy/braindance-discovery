@@ -22,7 +22,18 @@ export async function syncAuthCookie(
     },
   });
 
-  return res.ok;
+  if (!res.ok) {
+    let detail = `Auth token request failed (${res.status})`;
+    try {
+      const body = (await res.json()) as { error?: string };
+      if (body.error?.trim()) detail = body.error.trim();
+    } catch {
+      /* keep status fallback */
+    }
+    throw new Error(detail);
+  }
+
+  return true;
 }
 
 /** Clear the app JWT cookie. */

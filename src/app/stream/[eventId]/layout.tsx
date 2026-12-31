@@ -8,6 +8,7 @@ import {
 } from "@/app/lib/backend/http";
 import { SITE_NAME, SITE_TAGLINE } from "@/app/lib/site";
 import { getEventById } from "@/app/lib/events/event";
+import { isYoutubeVideoHidden } from "@/app/lib/youtube/hidden";
 
 type DjSetItem = {
   video_id: string;
@@ -30,7 +31,7 @@ async function fetchDjSet(videoId: string): Promise<DjSetItem | null> {
       `${base}/dj-sets/${encodeURIComponent(videoId)}`,
       8_000,
       "og/stream",
-      { revalidateSeconds: 60 }
+      { revalidateSeconds: false }
     );
     if (!raw || typeof raw !== "object") return null;
     const payload = raw as { item?: DjSetItem } | DjSetItem;
@@ -80,6 +81,17 @@ export async function generateMetadata({
     } catch {
       // Fall through to DJ-set lookup / defaults.
     }
+  }
+
+  try {
+    if (await isYoutubeVideoHidden(eventId)) {
+      return {
+        title: "Stream",
+        description: SITE_TAGLINE,
+      };
+    }
+  } catch {
+    // Fall through to the catalog lookup if the hide flag cannot be read.
   }
 
   const djSet = await fetchDjSet(eventId);

@@ -5,8 +5,5 @@ import { syncAuthCookie } from "@/app/lib/auth/syncAuthCookie";
 export async function establishAuthCookie(): Promise<void> {
   await ensureProfileForCurrentUser();
 
-  const ok = await syncAuthCookie();
-  if (!ok) {
-    throw new Error("Failed to create auth token");
-  }
+  await syncAuthCookie();
 }

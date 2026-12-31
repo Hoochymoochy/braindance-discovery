@@ -6,10 +6,6 @@ import {
   getBackupBackendUrl,
   getPrimaryBackendUrl,
 } from "@/app/lib/backend/http";
-import {
-  CATALOG_REVALIDATE_SECONDS,
-  cacheControlHeader,
-} from "@/app/lib/cache/http";
 import { routeError, routeLog } from "@/app/lib/routeLog";
 import { cleanSetTitle } from "@/app/lib/utils/setTitle";
 import { upgradeYoutubeThumbnail } from "@/app/lib/utils/youtube";
@@ -19,8 +15,9 @@ import {
   getVaultWeekByVideoId,
   listVaultVideoIds,
 } from "@/app/lib/vault/queries";
+import { listHiddenYoutubeVideoIds } from "@/app/lib/youtube/hidden";
 
-export const revalidate = 60;
+export const revalidate = 0;
 export const runtime = "nodejs";
 
 const LOG = "api/dj-sets";
@@ -35,7 +32,12 @@ type DjSet = {
   fetched_at: string;
   view_count?: number;
   duration_seconds?: number;
+  is_hidden?: boolean;
 };
+
+function isPublicSet(item: DjSet): boolean {
+  return !item.is_hidden;
+}
 
 function withDisplayCleanup(item: DjSet): DjSet {
   const thumbnail = upgradeYoutubeThumbnail(item.thumbnail, item.video_id);
@@ -124,7 +126,7 @@ async function fetchDjSetsListWithFallback(timeoutMs: number): Promise<{
       upstream,
       timeoutMs,
       LOG,
-      { revalidateSeconds: CATALOG_REVALIDATE_SECONDS }
+      { revalidateSeconds: false }
     )) as BackendDjSetsListResponse;
     const items = extractItemsFromListPayload(backendPayload);
     return { backendPayload, items };
@@ -188,7 +190,7 @@ async function fetchDjSetByIdWithFallback(
   const tryOne = async (base: string) => {
     const upstream = `${base}/dj-sets/${encodeURIComponent(videoId)}`;
     return fetchJsonWithTimeout(upstream, timeoutMs, LOG, {
-      revalidateSeconds: CATALOG_REVALIDATE_SECONDS,
+      revalidateSeconds: false,
     });
   };
 
@@ -256,11 +258,23 @@ export async function GET(request: NextRequest) {
       /* catalog still works if vault table unavailable */
     }
 
-    // Full catalog (duration + vault filtered) — home infinite scroll walks all of it.
+    let hiddenIds = new Set<string>();
+    try {
+      hiddenIds = await listHiddenYoutubeVideoIds();
+    } catch {
+      /* catalog still works if is_hidden lookup fails */
+    }
+
+    // Full catalog (duration + vault + hidden filtered) — home infinite scroll walks all of it.
     const listSets = sortByNewestAdded(
       items
         .filter((item) => Boolean(item.video_id) && passesDurationFilter(item))
-        .filter((item) => !vaultIds.has(item.video_id))
+        .filter(
+          (item) =>
+            isPublicSet(item) &&
+            !vaultIds.has(item.video_id) &&
+            !hiddenIds.has(item.video_id)
+        )
         .map(withDisplayCleanup)
     );
 
@@ -269,7 +283,12 @@ export async function GET(request: NextRequest) {
       : (backendPayload.featured ?? null);
 
     const backendWeekly = backendFeatured?.weekly
-      ?.filter((item) => !vaultIds.has(item.video_id))
+      ?.filter(
+        (item) =>
+          isPublicSet(item) &&
+          !vaultIds.has(item.video_id) &&
+          !hiddenIds.has(item.video_id)
+      )
       .map(withDisplayCleanup);
 
     const payload = {
@@ -295,7 +314,7 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json(payload, {
       headers: {
-        "Cache-Control": cacheControlHeader(CATALOG_REVALIDATE_SECONDS),
+        "Cache-Control": "no-store",
       },
     });
   } catch (error) {
@@ -352,10 +371,23 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    let hiddenIds = new Set<string>();
+    try {
+      hiddenIds = await listHiddenYoutubeVideoIds();
+    } catch {
+      /* lookup still works if is_hidden query fails */
+    }
+    if (hiddenIds.has(videoId)) {
+      routeLog("api/dj-sets", "POST hidden video; withholding item", { videoId });
+      return NextResponse.json({ item: null, backendSource: null });
+    }
+
     const { raw, source } = await fetchDjSetByIdWithFallback(videoId, 30_000);
     const item = parseDjSetPayload(raw);
     const safeItem =
-      item && passesDurationFilter(item) ? withDisplayCleanup(item) : null;
+      item && isPublicSet(item) && passesDurationFilter(item)
+        ? withDisplayCleanup(item)
+        : null;
 
     routeLog("api/dj-sets", "POST OK", {
       videoId,

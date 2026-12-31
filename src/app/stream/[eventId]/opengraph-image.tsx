@@ -6,6 +6,7 @@ import {
 } from "@/app/lib/backend/http";
 import { getEventById } from "@/app/lib/events/event";
 import { upgradeYoutubeThumbnail } from "@/app/lib/utils/youtube";
+import { isYoutubeVideoHidden } from "@/app/lib/youtube/hidden";
 
 export const alt = "Braindance stream";
 export const size = { width: 1200, height: 630 };
@@ -50,12 +51,24 @@ async function resolvePreview(eventId: string): Promise<{
   }
 
   try {
+    if (await isYoutubeVideoHidden(eventId)) {
+      return {
+        title: "Braindance",
+        subtitle: "DJ sets",
+        imageUrl: null,
+      };
+    }
+  } catch {
+    // Fall through to the catalog lookup if the hide flag cannot be read.
+  }
+
+  try {
     const base = getPrimaryBackendUrl();
     const raw = await fetchJsonWithTimeout(
       `${base}/dj-sets/${encodeURIComponent(eventId)}`,
       8_000,
       "og/stream-image",
-      { revalidateSeconds: 60 }
+      { revalidateSeconds: false }
     );
     if (raw && typeof raw === "object") {
       const payload = raw as { item?: DjSetItem } | DjSetItem;
