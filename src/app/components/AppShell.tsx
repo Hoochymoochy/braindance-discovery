@@ -123,9 +123,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
           isAuthRoute ? "flex h-svh flex-col overflow-hidden" : "min-h-svh",
           isHome
             ? "pt-0"
-            : isStreamWatch || isLogin
+            : isStreamWatch
               ? "pt-[calc(var(--nav-header-h)+env(safe-area-inset-top,0px))]"
-              : "pt-[calc(var(--nav-header-h)+env(safe-area-inset-top,0px)+1.25rem)] md:pt-[calc(var(--nav-header-h)+env(safe-area-inset-top,0px))]",
+              : isLogin
+                ? "pt-0 md:pt-[calc(var(--nav-header-h)+env(safe-area-inset-top,0px))]"
+                : "pt-[calc(var(--nav-header-h)+env(safe-area-inset-top,0px)+1.25rem)] md:pt-[calc(var(--nav-header-h)+env(safe-area-inset-top,0px))]",
           isProfile || isStreamWatch
             ? "pb-[env(safe-area-inset-bottom,0px)]"
             : "pb-[env(safe-area-inset-bottom,0px)] md:pb-[calc(var(--nav-footer-h)+env(safe-area-inset-bottom,0px))]",

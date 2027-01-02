@@ -311,7 +311,7 @@ function LoginExperience() {
   const mode = readAuthMode(searchParams.get("mode"));
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-5 py-8 text-zinc-900 dark:text-zinc-100">
+    <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-5 py-4 text-zinc-900 dark:text-zinc-100 md:py-8">
       <div className="mx-auto flex w-full flex-1 flex-col items-center justify-center">
         <LoginForm mode={mode} />
       </div>
@@ -321,7 +321,7 @@ function LoginExperience() {
 
 function LoginPageFallback() {
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-5 py-8">
+    <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-5 py-4 md:py-8">
       <div className="mx-auto flex w-full flex-1 flex-col items-center justify-center">
         <LoginFormFallback />
       </div>
