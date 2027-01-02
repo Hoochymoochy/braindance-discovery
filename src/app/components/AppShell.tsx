@@ -104,8 +104,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Stream + login: lock page scroll on mobile; tracklist scrolls inside itself.
-  useLockBodyScroll((isStreamWatch || isAuthRoute) && isMobileViewport);
+  // Stream: lock page scroll on mobile; tracklist scrolls inside itself.
+  useLockBodyScroll(
+    (isStreamWatch || pathname === "/auth/callback") && isMobileViewport
+  );
 
   return (
     <HomeSearchProvider>
