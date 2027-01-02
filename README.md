@@ -155,7 +155,7 @@ One hand-picked exclusive YouTube set per week. Users fill a shared meter to **1
 | Discover a new DJ | +15 |
 | New calendar day this week (UTC) | +5 |
 
-Set this week’s exclusive on the **backend** (ingests like `/dj-sets/add`, then upserts `vault_weeks`):
+A weekly job can pick the exclusive automatically (`POST /vault/weeks/auto` or `python3 -m services.youtube.exclusive`). You can still set it by hand on the **backend** (ingests like `/dj-sets/add`, then upserts `vault_weeks`):
 
 ```bash
 curl -X POST http://localhost:8000/vault/weeks \

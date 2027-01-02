@@ -37,6 +37,15 @@ export function redactVaultWeek(week: VaultWeek): VaultWeek {
 /** All vault exclusive video ids (for catalog exclusion). */
 export async function listVaultVideoIds(): Promise<Set<string>> {
   const db = getDbClient();
+  const rpc = await db.rpc("list_vault_video_ids");
+  if (!rpc.error) {
+    return new Set(
+      (rpc.data ?? [])
+        .map((id: unknown) => String(id ?? "").trim())
+        .filter(Boolean)
+    );
+  }
+
   const { data, error } = await db.from("vault_weeks").select("video_id");
   if (error) throw new Error(error.message);
   return new Set(
