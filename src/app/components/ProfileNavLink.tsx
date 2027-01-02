@@ -27,7 +27,7 @@ export default function ProfileNavLink({
   const pathname = usePathname();
   const userId = useAuthUserId();
   const href = userId ? "/profile" : "/login";
-  const label = userId ? "Profile" : "Log in";
+  const label = "Profile";
   const isActive = userId
     ? isProfilePath(pathname)
     : pathname === "/login";
@@ -59,20 +59,15 @@ export default function ProfileNavLink({
           aria-hidden
         />
       ) : (
-        <span className="relative inline-block text-right text-sm font-semibold uppercase tracking-wide">
-          <span className="invisible" aria-hidden>
-            Profile
-          </span>
-          <span
-            className={cn(
-              "absolute inset-0 text-right transition-opacity duration-bends-fast ease-bends",
-              isActive
-                ? "text-gradient-bends"
-                : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
-            )}
-          >
-            {label}
-          </span>
+        <span
+          className={cn(
+            "inline-block text-right text-sm font-semibold uppercase tracking-wide transition-colors duration-bends-fast ease-bends",
+            isActive
+              ? "text-gradient-bends"
+              : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+          )}
+        >
+          {label}
         </span>
       )}
     </Link>
